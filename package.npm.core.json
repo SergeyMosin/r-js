@@ -1,6 +1,6 @@
 {
     "name": "@rjs-dev/core",
-    "version": "0.11.3",
+    "version": "0.11.4",
     "description": "r-js is a state-first, no-build, data-driven, standards-based JavaScript mini framework",
     "type": "module",
     "exports": {
