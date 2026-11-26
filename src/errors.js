@@ -118,6 +118,8 @@ export const TPL_NO_ANCHOR = BUILD_PROD ?
 // DO NOT CHANGE THE MESSAGE - it is used in the tests
 export const TPL_RECURSION = BUILD_PROD ?
     'TPL_03' : 'parseRElm: infinite template recursion detected, templateId:'
+export const TPL_BAD_DATA_ORIGIN = BUILD_PROD ?
+    'TPL_04' : 'initTemplate: data-origin must be root relative, not'
 
 export const GEN_SCRIPT_COUNT = BUILD_PROD ?
     'GEN_01' : 'template has more than one script tag, templateId:'
