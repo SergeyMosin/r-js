@@ -62,11 +62,12 @@ Read the relevant reference before writing or changing framework-specific code:
 
 | Task | Reference |
 |---|---|
-| Lookup core directives and basic usage patterns | [references/documentation.md](references/documentation.md) |
-| Check exact API signatures, directive syntax, modifiers, special variables, and component behavior | [references/API-reference.md](references/API-reference.md) |
-| Lookup Standard API to Alternative API mapping | [references/alternative-API.md](references/alternative-API.md) |
-| Quick overview of the framework (Quick Start Guide) | [references/quick-start.md](references/quick-start.md) |
-| TypeScript declaration file | [references/r.d.ts](references/r.d.ts) |
+| Lookup core directives and basic usage patterns | [documentation.md](references/documentation.md) |
+| Check exact API signatures, directive syntax, modifiers, special variables, and component behavior | [API-reference.md](references/API-reference.md) |
+| Lookup Standard API to Alternative API mapping | [alternative-API.md](references/alternative-API.md) |
+| Quick overview of the framework (Quick Start Guide) | [quick-start.md](references/quick-start.md) |
+| TypeScript declaration file | [r.d.ts](references/r.d.ts) |
+| Single File Components | [single-file-components.md](references/single-file-components.md) |
 
 Use the API Reference as the first stop for exact syntax and API contracts. Use the detailed Documentation for examples and usage context. The README is an overview, not a substitute for the API contract.
 
@@ -74,7 +75,24 @@ The reference files are preserved from the supplied project documents. Do not si
 
 ## Application initialization
 
-Typical initialization:
+Initialization (using ES Modules):
+
+```html
+<div id="app" hidden>
+  <p>Hello {{name}}</p>
+  <button data-on:click="{{count++}}">Count: {{count}}</button>
+</div>
+
+<script type="module">
+  import R from 'path/to/r.min.mjs';
+  const state = R(document.getElementById('app'), {
+    name: 'World',
+    count: 0
+  });
+</script>
+```
+
+Initialization (using global R function):
 
 ```html
 <div id="app" hidden>
@@ -130,10 +148,15 @@ Before using a directive, check its section in `references/API-reference.md` for
 ## Components
 
 - Define components with `<template id="...">` and instantiate them with the corresponding `<r-...>` element.
+- `<template>` must have an `id` attribute (e.g., `<template id="my-button">`), which maps to `<r-my-button></r-my-button>`
 - Check the references for prop directionality, slots, wrapping multiple root nodes, recursion, event emission, and Shadow DOM.
+- Unless `data-wrap="<tag>"` is specified on `<template>`, the template content **must** have exactly one root HTML element
 - `data-pr:` props are read-only; `data-p:` props are read-write only for a single-variable binding. Do not assume arbitrary expressions are writable.
 - Component instances receive scoped `$r` objects. Local keys can shadow global keys.
 - Component lifecycle functions are `create(state, refs)` and `kill(state, refs)`, defined in the component template's script as documented.
+- At most **one** `<script>` or `<script type="module">` tag is allowed per `<template>`
+- Use Single File Components (SFCs) if necessary as per [references/single-file-components.md](references/single-file-components.md)
+
 
 ## `$r` utilities
 
@@ -174,3 +197,7 @@ This skill describes the public usage documented in the supplied r-js README, AP
 ## Runnable examples
 
 Runnable, one-file-per-topic examples are in [examples/](examples/). Each HTML file is intended to be opened from a local project setup with the r-js distribution available at the path shown in its script tag. Standard API example are in [examples/standard-api](examples/standard-api/), Alternative API examples are in [examples/alternative-api/](examples/alternative-api/).
+
+## Developer Experience
+Vite Plugin [@rjs-dev/vite-plugin](https://www.npmjs.com/package/@rjs-dev/vite-plugin) ([GitHub Repo](https://github.com/SergeyMosin/r-js-vite-plugin))
+
