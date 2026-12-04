@@ -100,14 +100,14 @@ npm i @rjs-dev/core
 
 ### Size
 
-* Around `40KB` minified (depending on build type)
+* Around `42KB` minified (depending on build type)
 * ~ `16KB` minified + gzipped
 
 ---
 
 ### Status
 
-**v0.11.8 - API Testing (closed beta)**
+**v0.12.0 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 

@@ -110,6 +110,8 @@ export const RNU_EXEC_ERROR = BUILD_PROD ?
     'RNU_02' : 'RunnerUtils.handleExecError: error:'
 export const RNU_NO_ELM = BUILD_PROD ?
     'RNU_03' : 'RunnerUtils.handleExecError: cannot find Element for runner'
+export const RNU_LOOP = BUILD_PROD ?
+    'RNU_04' : 'RunnerUtils.updateGraphNodeRecurse: possible infinite loop detected, skipping update on'
 
 export const TPL_ID_TAKEN = BUILD_PROD ?
     'TPL_01' : 'initTemplate: template already exist with, using cached id'
