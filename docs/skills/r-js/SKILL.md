@@ -131,8 +131,7 @@ Common features include (using Standard API):
 - `data-ps:prop` for scoped/local prop initialization.
 - `data-r` for element references.
 - `data-h:*` for extracting state from pre-rendered HTML.
-- `data-src` for dynamic source attributes.
-- `data-exec` for per-element lifecycle/execution hooks.
+- `data-exec` for per-element lifecycle hooks.
 - `data-err` for error boundaries.
 - `data-shadow` for component Shadow DOM.
 - `data-v` for rendering a dynamic view object.

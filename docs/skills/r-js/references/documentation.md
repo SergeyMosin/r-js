@@ -83,8 +83,7 @@ Any text node can contain **one or more** `{{ js-expression }}` parts.
 | `data-no-refs`         | Block template access to global `$r` refs| `<r-comp data-no-refs>`                                                    |
 | `data-h:*`             | Hydrate / extract state from HTML        | `<span data-h.n:text-content="{{count}}">42</span>`                        |
 | `data-s:*`             | Attribute Setter (one-way)               | `<button data-s:disabled="{{isDisabled}}">Some Button</button>`            |
-| `data-src`             | For dynamic `src` value replacement      | `<img data-src="{{imageUrl}}"/>`                                           |
-| `data-exec`            | Execute code before children             | `data-exec="{{status='loading'}}"`                                         |
+| `data-exec`            | Element lifecycle hook                   | `data-exec="{{status='loading'}}"`                                         |
 | `data-err`             | Error boundary                           | `<div data-err="{{error=$err.message}}">{{risky()}}</div>`                 |
 | `data-shadow`          | Enable Shadow DOM for component          | `<r-comp data-shadow>` or `data-shadow="section"`                          |
 | `data-v`               | Render dynamic view object               | `<div data-v="{{currentView}}"></div>`                                     |
@@ -313,6 +312,7 @@ Ideal for lightweight SPA / router views.
 - `data-can-recurse` – disable template recursion check, useful for tree-like structures rendering
 - `$r.watch(…)` for side-effects & computed-like logic (`$r.unwatch(…)` to stop watching)
 - Deep state mutations are fully supported
+- `:attr-name` Deferred/lazy evaluation for attributes prefixed with `:`
 
 ### Module Imports (in templates/components)
 

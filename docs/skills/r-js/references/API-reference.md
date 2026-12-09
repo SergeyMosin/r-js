@@ -260,15 +260,17 @@ Extracts state from pre-rendered HTML.
 
 ---
 
-### `data-src` — Image (and other elements) Source
+### Deferred/lazy attribute evaluation (`:attr-name`)
 
-Use `data-src` to set the `src` attribute of an element when the value is **dynamic**. This prevents the browser from attempting to fetch an invalid or empty URL before the data is ready.
+Attribute names can be prefixed with a colon (`:`) to defer evaluation on attributes like `src`, `style`, etc. This prevents invalid requests, errors, and warnings when browsers try to evaluate dynamic attribute values before they are resolved by the r-js runtime.
 
 ```html
-<img data-src="{{imageUrl}}"/>
-```
+<!-- Prevents request to the literal '{{imageUrl}}' URL -->
+<img :src="{{imageUrl}}" />
 
-* Reactivity is automatically transferred to the `src` attribute
+<!-- Prevents "Error in parsing value for ‘color: {{color}}’. Declaration dropped." -->
+<div :style="color: {{color}}">test</div>
+```
 
 ---
 

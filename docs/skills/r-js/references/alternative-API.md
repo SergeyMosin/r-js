@@ -27,9 +27,8 @@ The alternative API provides shorter attribute names. The alternative API uses t
 | `data-no-refs:` | `no-refs:` | Block template access to global `$r` |
 | `data-h:` | `h:` | Hydration / State Extraction |
 | `data-s:` | `s:` | Attribute Setter (one-way) |
-| `data-src:` | `r-src:` | For dynamic `src` values  |
-| `data-exec` | `exec` | Element execution hook |
-| `data-exec.async` | `exec.async` | Asynchronous execution hook |
+| `data-exec` | `exec` | Element lifecycle hook |
+| `data-exec.async` | `exec.async` | Asynchronous lifecycle hook |
 | `data-err` | `error` | Error boundary |
 | `data-shadow:` | `shadow:` | Shadow DOM |
 | `data-v` | `view` | Dynamic view rendering |

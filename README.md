@@ -107,7 +107,7 @@ npm i @rjs-dev/core
 
 ### Status
 
-**v0.13.0 - API Testing (closed beta)**
+**v0.14.1 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 
