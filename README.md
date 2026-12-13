@@ -23,10 +23,10 @@
 ```html
 <div id="app" hidden>
   Count: {{count}}
-  <button data-on:click="{{count++}}">+</button>
+  <button on:click="{{count++}}">+</button>
 </div>
 
-<script src="r.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/SergeyMosin/r-js@latest/dist/r.min.js"></script>
 <script>
   R(document.getElementById('app'), {
     count: 0
@@ -40,12 +40,10 @@
 
 ```bash
 npm i @rjs-dev/core
+
+# or create a new project ( https://github.com/SergeyMosin/r-js-create )
+npm create @rjs-dev
 ```
-
-#### Import variants
-
-* Standard API: `import R from '@rjs-dev/core'`
-* Alternative API: `import R from '@rjs-dev/core/alt'`
 
 ---
 
@@ -53,22 +51,22 @@ npm i @rjs-dev/core
 
 - Reactive plain objects (deep mutation tracking)
 - `{{ expression }}` text interpolation (plain JS)
-- Two-way binding with `data-m`
-- Event listeners `data-on:click`, `data-on:keyup`, etc.
-- Conditional rendering `data-if` /`data-elif`/`data-else`
-- List rendering `data-f` (with automatic updates on array mutation)
-- Partial list rendering `data-f.start` / `data-f.len`
+- Two-way binding with `model`
+- Event listeners `on:click`, `on:keyup`, etc.
+- Conditional rendering `if` / `elif` / `else`
+- List rendering `each`
+- Partial list rendering `each.start` / `each.len`
 - Lightweight components via `<template id="…">` + `<r-…>`
-- Read-only `data-pr:` and two-way `data-p:` props
-- Component events via `$r.emit()`
+- Read-only `pr:*` and two-way `p:*` props
 - Shadow DOM support per component
-- Error boundaries `data-err`
-- Dynamic views `data-v` + `$r.updateView($r.view, html, state)`
+- Error boundaries `err`
 - `$r` global + scoped refs & utilities
+- Dynamic views `view` + `$r.updateView($r.view, html, state)`
+- Component events via `$r.emit()`
 - Singleton(reusable) components via `$r.attach()/$r.detach()`
-- `data-exec` / `data-exec.async` per-element hooks
 - Component lifecycle: `create()` / `kill()`
-- SSR friendly hydration from pre-rendered HTML (`data-h:*`)
+- Per-element lifecycle hooks `exec` / `exec.async`
+- SSR friendly hydration from pre-rendered HTML (`h:*`)
 - No dependencies
 - Router-agnostic (Bring Your Own Router)
 
@@ -76,10 +74,8 @@ npm i @rjs-dev/core
 
 ### Distribution Notes (release modes)
 
-* `r.min.js` – production build ( smallest size, minimal logging )
-* `r.stg.min.js` – staging build ( verbose logging, see [/src/errors.js](/src/errors.js) )
-* `r.alt.min.js` – alternative API ( if you don't want to type `data-` prefix, and don't care about HTML validation, see [/src/r-api.js](/src/r-api.js) )
-* `r.stg.alt.min.js` – staging build with the alternative API
+* `r.min.js`/`r.min.mjs` – production build ( smallest size, minimal logging )
+* `r.stg.min.js`/`r.stg.min.mjs` – staging build ( verbose logging, see [/src/errors.js](/src/errors.js) )
 
 ---
 
@@ -87,11 +83,9 @@ npm i @rjs-dev/core
 
 * Quick Start Guide - [/docs/skills/r-js/references/quick-start.md](/docs/skills/r-js/references/quick-start.md)
 * Detailed Docs - [/docs/skills/r-js/references/documentation.md](/docs/skills/r-js/references/documentation.md)
-* API Reference - [/docs/skills/r-js/references/API-reference.md](/docs/skills/r-js/references/API-reference.md)
   
 **Other refs:**
 * Error Codes (Production Mode)  - [/src/errors.js](/src/errors.js)
-* Alternative API Syntax - [/src/r-api.js](/src/r-api.js)
 * TypeScript declaration file - [/dist/r.d.ts](/dist/r.d.ts)
 * r.js SKILL.md - [/docs/skills/r-js/SKILL.md](/docs/skills/r-js/SKILL.md)
 * Skill install instructions - [/docs/skills/README.md](/docs/skills/README.md) 
@@ -107,7 +101,7 @@ npm i @rjs-dev/core
 
 ### Status
 
-**v0.14.1 - API Testing (closed beta)**
+**v0.15.0 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 
@@ -119,7 +113,7 @@ Outstanding items:
 ### Security
 
 - `{{ expressions }}` run as JavaScript functions
-- `data-v` HTML is rendered as-is (trusted content only!)
+- `view` HTML is rendered as-is (trusted content only!)
 - r-js performs no HTML escaping or sanitization.
 
 ---

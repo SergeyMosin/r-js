@@ -22,7 +22,7 @@ export const IG_ATTR_UNCLOSED = BUILD_PROD ?
     'IG_02' : 'initGraph: bad attribute, unclosed {{ detected in :'
 
 export const IL_BAD_ATTR = BUILD_PROD ?
-    'IL_01' : 'initList: invalid "' + RApi.FOR + '" attribute'
+    'IL_01' : 'initList: invalid "' + RApi.EACH + '" attribute'
 export const IL_BAD_VAR_NAME = BUILD_PROD ?
     'IL_02' : 'initList: invalid indexName or itemName'
 export const IL_INIT_ERROR = BUILD_PROD ?
@@ -140,7 +140,7 @@ export const EX_EXPR_INVALID = BUILD_PROD ?
 export const EX_BAD_TEMPLATE = BUILD_PROD ?
     'BAD_TEMPLATE' : 'initTemplate: templates must have exactly one Element child or "' + RApi.WRAP + '" attr'
 export const EX_BAD_TEMPLATE_CHILD = BUILD_PROD ?
-    'BAD_TEMPLATE_CHILD' : 'initTemplate: single "' + RApi.FOR + '" child template must use "' + RApi.WRAP + '" attr'
+    'BAD_TEMPLATE_CHILD' : 'initTemplate: single "' + RApi.EACH + '" child template must use "' + RApi.WRAP + '" attr'
 export const EX_NULL_CACHE = BUILD_PROD ?
     'NULL_CACHE' : 'applyTemplate: cache is null'
 export const EX_TEMPLATE_NOT_FOUND = BUILD_PROD ?

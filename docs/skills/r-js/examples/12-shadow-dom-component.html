@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Shadow DOM component — r-js example</title>
   <!-- Adjust this path if your r-js distribution is elsewhere. -->
-  <script src="../../../../../dist/r.alt.min.js"></script>
+  <script src="../../../../pub/dist/r.min.js"></script>
 </head>
 
 <body>
@@ -21,7 +21,7 @@
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
       const app = document.getElementById('app');
-      R(app, { text: 'Rendered inside the component shadow root' });
+      R(app, { text: "This text is rendered inside the component's shadow root." });
     });
   </script>
 

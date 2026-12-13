@@ -10,7 +10,7 @@ No virtual DOM. No build step required. No JSX. Expressions are plain JavaScript
 <!DOCTYPE html>
 <html>
 <head>
-  <script src="r.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/gh/SergeyMosin/r-js@latest/dist/r.min.js"></script>
   <script>
     document.addEventListener("DOMContentLoaded", () => {
       const state = R(document.getElementById("app"), {
@@ -24,11 +24,12 @@ No virtual DOM. No build step required. No JSX. Expressions are plain JavaScript
   <div id="app" hidden>
     <h1>Hello {{name}}!</h1>
     <p>Count: {{count}}</p>
-    <button data-on:click="{{count++}}">Increment</button>
+    <button on:click="{{count++}}">Increment</button>
   </div>
 </body>
 </html>
 ```
+_
 
 ## 1. Initialization – `R(root, initialState, create?)`
 
@@ -37,8 +38,7 @@ const state = R(rootElement, initialStateObject, optionalCreateFn?)
 ```
 
 - Returns → **reactive Proxy** of your state
-- All mutations (`state.xxx = …`, `push`, `splice`, etc.) → automatic DOM updates
-- Updates are **synchronous**
+- Mutations (`state.xxx = …`, `push`, `splice`, etc.) → automatic DOM updates
 
 **Optional third argument** — initialization function (can be used to extend `$r` or modify state):
 
@@ -49,290 +49,601 @@ R(app, state, (state, $r) => {
   $r.api = { fetchData: async () => { … } };
 });
 ```
+_
 
-## 2. Text Interpolation `{{ expression }}`
-
-Any text node can contain **one or more** `{{ js-expression }}` parts.
+## 2. Template Expressions `{{ expression }}`
 
 ```html
 <div>Hello {{user.name}}, you have {{items.length}} items.</div>
 <div>Price: ${{price * quantity}} ({{(price*quantity).toFixed(2)}})</div>
 ```
 
-**Important**: expressions are evaluated as plain JS → **no escaping / sanitization**.
+Expressions are evaluated inside **JavaScript functions** with limited access to the global scope.
 
-## 3. Core Directives
+_
 
-| Directive              | Purpose                                  | Example                                                                    |
-| ---------------------- | ---------------------------------------- | -------------------------------------------------------------------------- |
-| `data-on:event`        | Event listener                           | `data-on:click="{{count++}}"`<br>`data-on:async:click="{{await fetch()}}"` |
-| `data-m`               | Two-way model binding                    | `<input data-m="{{message}}">`                                             |
-| `data-if`              | Conditional rendering (if)               | `<div data-if="{{show}}">…</div>`                                          |
-| `data-elif`            | Conditional rendering (else if)          | `<div data-elif="{{someVar===123}}">…</div>`                               |
-| `data-else`            | Conditional rendering (else)             | `<div data-else>…</div>`                                                   |
-| `data-f`               | List / for-each rendering                | `<li data-f="{{items => item, i}}">{{i+1}}. {{item.name}}</li>`            |
-| `data-f.start`         | Partial List rendering (start)           | `<li data-f="{{items => item}}" data-f.start="2">{{item.name}}</li>`       |
-| `data-f.len`           | Partial List rendering (length)          | `<li data-f="{{items => item}}" data-f.len="3">{{item.name}}</li>`         |
-| `data-f.key`           | List item equality checks                | `<li data-f="{{arr => item}}" data-f.key="prop">{{item}}</li>`             |
-| `data-can-recurse`     | Disable template recursion check         | `<r-item data-f="{{item.children => item}}" data-can-recurse>...</r-item>` |
-| `data-p:prop`          | Component prop (read-write)              | `<r-input data-p:value="{{form.name}}">`                                   |
-| `data-pr:prop`         | Component prop (read-only)               | `<r-card data-pr:title="{{post.title}}">`                                  |
-| `data-ps:prop`         | Scoped prop initializer (one-shot)       | `<div data-if={{cond}} data-ps:some-prop="initial value">`                 |
-| `data-wrap`            | Auto wrap multi-element templates        | `<template id="btn" data-wrap="button">...</template>`                     |
-| `data-r`               | Register DOM element ref on `$r`         | `<div data-r="{{$r.modal}}">…</div>`                                       |
-| `data-no-refs`         | Block template access to global `$r` refs| `<r-comp data-no-refs>`                                                    |
-| `data-h:*`             | Hydrate / extract state from HTML        | `<span data-h.n:text-content="{{count}}">42</span>`                        |
-| `data-s:*`             | Attribute Setter (one-way)               | `<button data-s:disabled="{{isDisabled}}">Some Button</button>`            |
-| `data-exec`            | Element lifecycle hook                   | `data-exec="{{status='loading'}}"`                                         |
-| `data-err`             | Error boundary                           | `<div data-err="{{error=$err.message}}">{{risky()}}</div>`                 |
-| `data-shadow`          | Enable Shadow DOM for component          | `<r-comp data-shadow>` or `data-shadow="section"`                          |
-| `data-v`               | Render dynamic view object               | `<div data-v="{{currentView}}"></div>`                                     |
+## 3. Core Directives (HTML API)
 
-### Event Listeners – `data-on:*`
+| Directive | Purpose  | Example  |
+| --- | --- | --- |
+| `on:*` | Event listener | `<button on:click="{{count++}}">` |
+| `model` | Two-way input binding | `<input model="{{message}}" />` |
+| `if` | Conditional rendering | `<div if="{{show}}">…</div>` |
+| `elif` | Conditional rendering (else if) | `<div elif="{{someVar===123}}">…</div>` |
+| `else` | Conditional rendering | `<div else>…</div>` |
+| `each` | List rendering | `<li each="{{items => item, index}}">{{index+1}}. {{item.name}}</li>` |
+| `each.start` | Partial List rendering (start) | `<li each="{{items => item}}" each.start="2">{{item.name}}</li>` |
+| `each.len` | Partial List rendering (length) | `<li each="{{items => item}}" each.len="3">{{item.name}}</li>` |
+| `each.key` | List item equality checks | `<li each="{{arr => item}}" each.key="prop">{{item}}</li>` |
+| `set:*` | Attribute Setter (one-way) | `<button set:disabled="{{isDisabled}}">Some Button</button>` |
+| `p:*` | Component prop (read-write) | `<r-my-input p:value="{{form.name}}">` |
+| `pr:*` | Component prop (read-only) | `<r-card pr:title="{{post.title}}">` |
+| `ps:*` | Scoped prop initializer (one-shot) | `<div if={{cond}} ps:some-prop="initial value">` |
+| `wrap` | Auto wrap multi-element templates | `<template id="btn" wrap="button">...</template>` |
+| `h:*`| Hydrate / extract state from HTML | `<span h.num:text-content="{{count}}">42</span>` |
+| `ref` | Register an element ref on `$r` global | `<div ref="$r.myDiv">…</div>` |
+| `can-recurse` | Disable template recursion check | `<r-item each="{{item.children => item}}" can-recurse>...</r-item>` |
+| `no-refs` | Block component access to global `$r` | `<r-comp no-refs></r-comp>` |
+| `exec` | Element lifecycle hook (runs on render) | `exec="{{status='loading'}}"` |
+| `err` | Error boundary | `<div err="{{error=$err.message}}">{{$r.risky()}}</div>` |
+| `shadow` | Enable Shadow DOM | `<r-comp shadow>` |
+| `view` | Register an element as `view` host | `<div view="{{$r.myView}}"></div>` |
 
-Special variable: `$evt`
+---
+
+### Event Listeners – `on:*`
 
 ```html
-<button data-on:click="{{count += $evt.shiftKey ? 10 : 1}}">+1 or +10</button>
+<button on:click="{{count++}}"></button>
+<button on.async:click="{{await fn()}}"></button>
+<button on:click="{{count += $evt.shiftKey ? 10 : 1}}">+1 or +10</button>
+<div on:custom="{{someVar = $evt.detail}}"></div>
 ```
 
-Async listeners use `data-on.async:*`
+- Special `$evt` var is native event object
+- Async listeners use `on.async:*`
 
-### Model Binding – `data-m`
+---
 
-Works on:
-
-- `<input type="text|number|email|…">`
-- `<textarea>`
-- `<input type="checkbox">` (single + array mode `data-m="{{tags[]}}">`)
-- `<input type="radio">`
-- `<select>` (single + multiple)
-
-Array checkbox example:
+### Input Bindings – `model`
 
 ```html
-<input type="checkbox" value="js"   data-m="{{skills[]}}"> JS
-<input type="checkbox" value="css"  data-m="{{skills[]}}"> CSS
-<!-- skills = ["js", "css"] when both checked -->
-```
 
-Modifiers example:
+<input model="{{title}}" />
+<!-- `.num` is number modifier -->
+<input model.num="{{number}}" />
 
-```html
-<input data-m.num.lazy="{{num}}"/>
-<select data-m.num="{{num}}">
-  <option value="1">1</option>
-  <option value="2">2</option>
+<!-- `.lazy` modifier sets var on `change` event -->
+<textarea model.lazy="{{longText}}"></textarea>
+
+<!-- single/boolean checkbox -->
+<input type="checkbox" model="{{flag}}" />
+
+<!-- multiple choices(array), suffix var name with `[]` -->
+<input type="checkbox" model="{{items[]}}" value="a" />
+<input type="checkbox" model="{{items[]}}" value="b" />
+<input type="checkbox" model="{{items[]}}" value="c" />
+
+<input type="radio" model="{{speed}}" value="low">
+<input type="radio" model="{{speed}}" value="medium">
+<input type="radio" model="{{speed}}" value="high">
+
+<!-- single single var select -->
+<select model="{{flag}}">
+  <option value="off">Off</option>
+  <option value="on">On</option>
+</select>
+
+<!-- multiple options are supported -->
+<select multiple model="{{items}}">
+  <option>a</option>
+  <option>b</option>
+  <option>c</option>
 </select>
 ```
 
-### Conditional – `data-if` / `data-elif` / `data-else`
+#### Model Modifiers
 
-Elements are **physically removed/inserted** from DOM.
+| Modifier | Description                                  | Supported Inputs              |
+| -------- | -------------------------------------------- | ----------------------------- |
+| `.num`   | Cast input value to a number                 | `input`, `textarea`, `select` |
+| `.lazy`  | Bind to `change` event  (instead of `input`) | `input`, `textarea`           |
+
+- Modifiers can be chained, ex: `model.num.lazy="{{someNumber}}"`
+- `.num` modifier is best effort or fail to `0` (except `empty strings`).
+
+#### `.num` value casting
+
+| Input Value     | Result     |
+| --------------- | ---------- |
+| `''`            | `''`       |
+| `'0.0'`         | `0`        |
+| `'.5'`          | `0.5`      |
+| `'123.000'`     | `123`      |
+| `'123.0001'`    | `123.0001` |
+| `'000123.0001'` | `123.0001` |
+| `'10px'`        | `0`        |
+| `'abc'`         | `0`        |
+
+---
+
+### Conditional Rendering – `if` / `elif` / `else`
 
 ```html
-<div data-if="{{role === 'admin'}}">
-  Admin panel
-</div>
-<div data-elif="{{role === 'guest'}}">
-  Guest panel
-</div>
-<div data-else>
-  Access denied
-</div>
+<div if="{{role === 'admin'}}">Admin panel</div>
+<div elif="{{role === 'guest'}}">Guest panel</div>
+<div else>Access denied</div>
 ```
+- Elements are **removed from the DOM** when `condition` is `false`.
+- `else` / `elif` elements MUST be the **Next Element Siblings**.
 
-**Note**: `data-else` / `data-elif` must be the immediate next sibling.
+---
 
-### List Rendering – `data-f`
+### List Rendering – `each`
 
 ```html
 <ul>
-  <li data-f="{{todos => todo, idx}}">
-    {{idx+1}}. {{todo.title}}
-    <button data-on:click="{{todos.splice(idx,1)}}">×</button>
+  <li each="{{todos => todo, index}}">
+    {{index+1}}. {{todo.title}}
+    <button on:click="{{todos.splice(index,1)}}">Remove</button>
   </li>
 </ul>
 ```
 
-Supports most native array mutations: `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`.
+- Syntax `{{ array => alias [, index] }}`
+- Supports most native array mutations: `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`.
+- Works on native elements **and components**
+- When used on components the item is **automatically injected** in **read-write mode** into the component scope.
+- When combined with `if` on the same element, the `if` is evaluated **before** `each`
 
-When used on components → item is **injected read-write** into component scope.
+#### List Rendering Modifiers
 
-## 4. Components (Templates)
-
-Defined with `<template id="…">` and used with tag `r-xxx`
+| Modifier | Description |
+|---|---|
+| `.start` | Start rendering from this index |
+| `.len` | Only render at most this many items |
+| `.key` | Use this property for equality checks during list updates, reordering, etc. |
 
 ```html
-<template id="greeting">
-  <h3>Hello {{name}}!</h3>
-  <slot></slot>
-</template>
+<!-- skips the first item -->
+<li each="{{todos => todo}}"
+    each.start="1">
+  {{todo.title}}
+</li>
 
-<r-greeting data-p:name="{{user.name}}">
-  <small>from r-js</small>
-</r-greeting>
+<!-- renders at most 5 items starting at index set by var `pos` -->
+<li each="{{todos => todo}}"
+    each.start="{{pos}}"
+    each.len="5">
+  {{todo.title}}
+</li>
+
+<!-- use `todo.id` for tracking and equality checks -->
+<li each="{{todos => todo}}"
+    each.key="id">
+  {{todo.title}}
+</li>
 ```
 
-#### Recursive (tree structure) rendering
+---
+
+### Attribute value bindings and setters – `{{expr}}` / `set:*`
+
+```html
+<div class="{{myClass}} other-class" ></div>
+
+<!-- conditional expression -->
+<div class="{{ someVar === 1 ? myClass : 'other-class' }}"></div>
+
+<!-- use `set:*` for boolean attrs -->
+<div set:hidden="{{isHidden}}"></div>
+
+<!-- deferred evaluation, use `:` prefix (prevent an http request to invalid url) -->
+<img :src="{{imageUrl}}" />
+<!-- or use a setter -->
+<img set:src="{{imageUrl}}" />
+
+<!-- 'set:*' can be used to set Non-reflected DOM properties -->
+<div set:scroll-top={{scrollTop}} ></div>
+```
+- Everything inside `{{ }}` is considered a JS expression/variable.
+- Multiple expressions on a single attribute are supported, ex: `class="{{class1}} {{class2}}"`
+- Use `set:*` to bind to boolean (`hidden`, `disabled`, etc) and non-reflected DOM (`scrollTop`, etc) properties
+- When using `set:*` camelCase attrs must be converted to kebab-case, ex: `set:scroll-top` instead of `set:scrollTop`
+
+#### Deferred/lazy attribute evaluation
+
+Attribute names can be prefixed with a colon (`:`) to defer evaluation on attributes like `src`, `style`, etc. This prevents invalid requests, errors, and warnings when browsers try to evaluate dynamic attribute values before they are resolved by the r-js runtime.
+
+| Use-case | Description |
+|---|---|
+| `<img :src="{{imageUrl}}"/>` | Prevents an invalid request to the literal `{{imageUrl}}` URL |
+| `<div :style="color: {{color}}">test</div>` | Prevents "Error in parsing value for ‘color: {{color}}’. Declaration dropped."|
+
+---
+
+### Error Boundary — `err`
+
+```html
+<div err="{{error=$err.message}}">
+  Risky computation: {{1n / 0n}}
+</div>
+```
+* The special variable `$err` is the thrown error object
+* Catches sync and async errors
+* Async requires `await` or returned Promise
+* Supports nesting
+
+_
+
+## 4. Components
+
+Components are defined using `<template id="...">` tags and instantiated using the `r-` prefix followed by the template's id.
+
+```html
+<template id="hello">
+  <h2>Hello World!</h2>
+</template>
+
+<r-hello></r-hello> <!-- renders: <h2>Hello World!</h2> -->
+
+<!-- same result as above, but using the `wrap` attr -->
+<template id="hi" wrap="h2">
+  Hello World!
+</template>
+
+<r-hi></r-hi> <!-- also renders: <h2>Hello World!</h2> -->
+
+<!-- using a <slot> placeholder -->
+<template id="greeting" wrap="h2">
+  Hello, I'm <slot></slot>!
+</template>
+
+<r-greeting>World</r-greeting> <!-- renders: <h2>Hello, I'm World!</h2> -->
+```
+- Component tag names follow the same rules as custom elements per HTML Standard §4.13.3.
+  - They must contain a hyphen (`-`).
+  - The 0th code point must be an ASCII lower alpha (`r` in this case)
+  - Must **not** contain any ASCII upper alphas (`A–Z`)
+  - Explicit **closing tags** are required.
+- The `wrap` attribute can be used to specify the root/wrapper element.
+- A `<slot>` placeholder is supported
+
+### Component Props/State – `p:*`, `pr:*` or `ps:*`
+
+```html
+<template id="card">
+  <div class="card-{{type}}">
+    <h1>{{ title }}</h1>
+    <slot></slot>
+  </div>
+</template>
+
+<r-card p:title="{{post.title}}"
+        pr:type="wide">
+    {{post.content}}
+</r-card>
+```
+- Syntax: `p[r|s]:var-name="{{expression}}"` or `p[r|s]:var-name="value"`
+- `camelCase` variable names **MUST** be set via `kebab-case` attributes, ex: `p:var-name` for `varName`.
+- Numeric strings like `p:count="123"` are automatically cast to numbers (same as `p:count="{{123}}"`).
+- Both the classic one-way parent → child and two-way child ↔ parent data flows are supported as per table below.
+
+| Variant | Mode | Description |
+| ------- | ------- | ----------- |
+| `pr:*` | One-way / Read-only | Classic parent → child data flow, but mutations are not allowed from within the component. <br /> Even deep object props are read-only. Example: `pr:title="{{post.title}}"` |
+| `p:*` | Two-way or One-way | Simple/single-var expressions like `p:title="{{title}}"` are two-way bound.<br /> Complex expressions like `p:title="{{title + ' ' + subtitle}}"` fallback to read-only mode. |
+| `ps:*` | Scoped One-way | Component gets its own **shallow** copy of the data. Because the copy is shallow,<br> object prop mutations will affect the parent. Example: `ps:post="{{post}}"` |
+
+#### Default props (optional)
+
+Component `<template id="...">` definitions can have optional default props, often used as self-documenting code for best practices.
+```html
+<template id="card"
+          pr:type="wide"
+          p:title="Card Title">
+  <div class="card-{{type}}">
+    <h1>{{ title }}</h1>
+    <slot></slot>
+  </div>
+</template>
+```
+
+### Component Lifecycle Hooks – `create`/`kill`
+
+Components have two optional lifecycle hooks: `create` and `kill`. These are called **before** the component is created and destroyed, respectively.
+
+```html
+<template id="card"
+          pr:type="wide"
+          p:title="Card Title">
+  <script>
+    /**
+     * @param {{
+     *  type: string,
+     *  title: string,
+     *  myFlag?: boolean
+     * }} state - holds the values from prop attributes
+     * @param {Object} $r - global $r object (see section 5) 
+     */
+    function create(state, $r) {
+        if (state.title) {
+            state.title = state.title.toUpperCase();
+        }
+        // adding props is allowed
+        state.myFlag = true;
+    }
+    /**
+     * @param {{
+     *  type: string,
+     *  title: string,
+     *  myFlag?: boolean
+     * }} state
+     * @param {Object} $r
+     */
+    function kill(state, $r) {
+        // do some cleanup 
+        if (state.myFlag) {
+            console.log("conditional cleanup");
+        }
+    }
+  </script>      
+  <div class="card-{{type}}">
+    <h1>{{ title }}</h1>
+    <slot></slot>
+  </div>
+</template>
+```
+
+Module scripts (`type="module"`) **must** `export` the hook functions.
+```html
+<template id="card">
+  <script type="module">
+    export function create(state, $r) {
+      // do some initialization
+    }
+    export function kill(state, $r) {
+      // do some cleanup 
+    }
+  </script>      
+</template>
+```
+_
+
+## 5. Global `$r` object
+
+`$r` is a **runtime-owned utility and reference container**. Use it to add functions, constants, and references that can be accessed from HTML markup.
+
+Adding functions to `$r` is preferred over adding them to the `state` object. This is the idiomatic way to extend functionality while keeping `state` clean and focused on data only. Component scoped `$r` properties shadow global `$r` keys. 
+
+#### Extending `$r` at initialization
+
+```js
+R(app, state, (state, $r) => {
+  $r.log = (...params) => {
+      console.log(params)
+  }
+  $r.math = Math
+})
+```
+
+Usage example
+```html
+Random Number: {{$r.math.random()}}
+<button on:click="{{ $r.log('hello world') }}">Log</button>
+<button on:click="{{ $r.log($r.math.random()) }}">Log</button>
+```
+
+#### Extending `$r` in components
+
+```html
+<template id="adder">
+  <script>
+    function create(state, $r){
+      $r.add = (a, b) => {
+        return a + b
+      }
+    }
+  </script>
+  <div>
+    Sum: {{$r.add(v, 2)}}
+  </div>
+</template>
+
+<r-adder pr:v="{{40}}"></r-adder>
+```
+
+### Built-in Methods
+
+#### `$r.emit(name, payload, bubbles=false)`
+
+```js
+$r.emit('event-name', data, true)
+```
+- emit an event from component to parent
+
+#### `$r.watch(expr, callback, immediate=true):boolean`
+
+```js
+$r.watch("{{someVar}}", v => {
+  console.log(v)
+})
+```
+- Use array `{{ [a, b] }}` for watching multiple vars
+- Component-scoped watchers auto-cleanup on destroy
+- Returns `true` if watch was added, `false` if the expression is invalid or already watched
+
+
+#### `$r.unwatch(expr, callback):boolean`
+
+```js
+const watchRemoved = $r.unwatch("{{someVar}}", someCallback)
+```
+- Returns `true` if un-watch was successful, `false` if it couldn't find the watch or the watch was already removed
+
+
+#### `$r.attach(templateId, anchorElement, state, readyCallback?):object`
+
+```js
+const stateProxy = $r.attach('some-id', document.getElementById('my_anchor'), {data:'abc'});
+```
+- Mostly used to manage singleton/re-usable elements like popups, dialogs, etc.
+- If `state` is null or undefined the last `state` will be used
+- The singleton element is attached **after** the anchorElement
+
+#### `$r.detach(templateId):boolean`
+
+```js
+const isDetached = $r.detach('some-id');
+```
+- Detaches (removes) the singleton element from the DOM
+- Returns `true` if the element was detached, `false` otherwise
+- Singleton elements are cached so attach/detach cycle is relatively fast
+
+#### `$r.updateView($r.viewElement, html, state?, readOnly?, readyCallback?):stateProxy`
+
+```js
+const state = $r.updateView($r.myView, 'Hello <em>{{name}}</em>!', {name:'World'});
+```
+- Used to manage `views`, ex: `<div view="{{$r.myView}}"></div>`
+
+_
+
+## 6. Advanced
+
+### Hydration – `h:*`
+
+Pre-Rendered State Extraction, server-rendered HTML → reactive state on client.
+
+```html
+<div h:text-content="{{title}}">Welcome to r-js</div>
+<div h.num:text-content="{{count}}">42</div>
+<div h.bool:text-content="{{isEmpty}}">I have content</div>
+```
+- Syntax: `h[.num|.bool|.str]:[property]="{{varName}}"`
+- Type casting modifiers: `.num` (number), `.bool` (boolean) `.str` (string)
+- Default type is string
+
+---
+
+### Shadow DOM – `shadow` 
+
+```html
+<r-card shadow></r-card>
+<!-- custom shadow host -->
+<r-card shadow="article|border:1px solid #ccc"></r-card>
+```
+- Works on both native elements and components
+- Default host: `<div style="display:inline;">` 
+- Custom host syntax: `shadow="tag|style"`
+
+---
+
+### Element References - `ref`
+
+```html
+<div ref="$r.elm1">Hello World!</div>
+<button on:click="{{ $r.elm1.hidden = !$r.elm1.hidden }}">Toggle</button>
+```
+- Registers element proxy on the global or component's `$r` object
+- Syntax: the `$r.` prefix is required, `ref="elm1"` is invalid
+- Use `$r.varName.valueOf()` if you need the non-proxied DOM element
+
+---
+
+### Dynamic Views – `view`
+
+```html
+<div view="{{$r.currentView}}">Default Data</div>
+<button on:click="{{ $r.updateView($r.currentView,'Some <b>HTML</b> and {{someVar}}',{someVar:'CSS'}) }}">Update View</button>
+```
+- Use `$r.updateView($r.viewElement, html, state?, readOnly?, readyCallback?):stateProxy` to manage views.
+- The example above is over-simplified, typical view update flow would involve fetching data (HTML + JS) from a server.
+
+---
+
+### Per Element Lifecycle Hooks — `exec` / `exec.async`
+
+```html
+<div exec="{{stateVar='div1 ready'}}">
+
+<!-- async variant -->
+<div exec.async="{{await fn()}}">
+```
+
+- Executes **before** are rendered
+- `this` refers to the DOM element Proxy
+- Advanced: use `this.valueOf()` to access the raw DOM element
+
+---
+
+### Using scoped (`ps:*`) vars with inline `if` and `each` blocks
+
+```html
+<div if="{{condition}}" ps:my-var="initial value">
+  "myVar" is only available inside of this "if" block: {{myVar}}
+</div>
+```
+- Scoped vars do not affect parent scope.
+- Same applies to inline `each` blocks.
+
+---
+
+### Recursive (tree structure) rendering  – `can-recurse`
 
 ```html
 <div id="app">
-  <template id="tree" data-wrap="div">
-      {{item.name}}<br>
-      <r-tree data-if="{{item.children}}"
-              data-f="{{item.children=>item}}"
-              data-can-recurse></r-tree>
+  <template id="tree" wrap="div">
+    {{item.name}}<br>
+    <r-tree if="{{item.children}}"
+            each="{{item.children=>item}}"
+            can-recurse></r-tree>
   </template>
+  
+  <r-tree each="{{arr=>item}}"></r-tree>
 
-  <r-tree data-f="{{arr=>item}}"></r-tree>
 </div>
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   R(document.getElementById('app'), {
-      arr: [
+    arr: [
+      {
+        name: 'one',
+        children: [
           {
-              name: 'one',
-              children: [
-                  { name: 'one.one' },
-                  { name: 'one.two' },
-              ]
-          }
-      ]
+            name: 'one.one',
+            children: [{ name: 'one.one.1' }]
+          },
+          {
+            name: 'one.two',
+            children: [{ name: 'one.two.1' }]
+          },
+        ]
+      }
+    ]
   })
 })
 </script>
 ```
 
-### Component Features
+---
 
-- Multiple root nodes → use `data-wrap="div"` (or any tag)
-- Default props on `<template>` → `data-p:level="beginner"`
-- Single `<slot>` supported (default content works)
-- Props: `data-pr:` (read-only / deep lock), `data-p:` (two-way, single variable only)
-- Scoped prop initializer: `data-ps:` (one-shot, non-reactive in parent scope after initialization)
-- Events: `$r.emit("save", payload, bubbles?)`
-- Catch: `data-on:save="{{savedData = $evt.detail}}"`
-- Recursion can be enabled with `data-can-recurse`
+### Special Variable Names
 
-**Shadow DOM support**
-
+Variable names starting with an `_` (underscore) are not reactive (excluded from the state object).
 ```html
-<r-card data-shadow data-pr:title="{{post.title}}"></r-card>
-<r-card data-shadow="article|border:1px solid #ccc" …></r-card>
+<div each="{{arr.map(_i=>_i+1) => item}}">
 ```
 
-## 5. `$r` – Global / Scoped Utility & Refs
+#### Other special variables recap
 
-- Global extensions only in `R(…, createFn)`
-- Scoped (per component) `$r` can shadow globals
-- Built-ins:
+| Variable | Scope              | Description       |
+| -------- | ------------------ | ----------------- |
+| `$evt`   | event listener     | Native event      |
+| `$err`   | error boundary     | Error object      |
+| `this`   | exec hook          | DOM element proxy |
 
-```js
-$r.emit(name, payload?, bubbles?)
-$r.watch("{{expr}}", callback, immediate?)
-$r.watch("{{ [a,b,c] }}", ([a,b,c]) => …, false)
-$r.unwatch("{{expr}}", callback)
-$r.attach(templateId, anchorElement, state, readyCallback?)
-$r.detach(templateId)
-$r.updateView($r.viewElement, html, state?, readOnly?, readyCallback?):stateProxy
-```
-
-## 6. Special Variable Names
-
-Variable names starting with an `_` (underscore) and are not reactive (excluded from the state object).
-```html
-<div data-f="{{arr.map(_i=>_i+1) => item}}">
-```
-
-## 7. Component Lifecycle (inside `<script>` in `<template>`)
-
-```js
-function create(state, refs) {
-  // state → props + local state
-  // refs → local $r (can be extended)
-}
-
-function kill(state, refs) {
-  // cleanup
-}
-```
-
-## 8. Hydration – `(P)RSE` – Pre-Rendered State Extraction
-
-Server-rendered HTML → extract state on client:
-
-```html
-<div data-h:text-content="{{title}}">Welcome to r-js</div>
-<div data-h.num:text-content="{{count}}">42</div>
-<div data-h.bool:text-content="{{isActive}}">true</div>
-```
-
-Prefixes: `.num` (Number), `.str` (String), `.bool` (Boolean)
-
-## 9. Setters (one-way) – `data-s:*`
-
-Bind state to Elements's attributes/properties.
-
-```html
-<button id="t1" data-s:disabled="{{disabled}}">Some Button</button>
-<div id="t3" data-s:hidden="{{hidden}}">Hidden Div</div>
-<div id="t4" data-s:tab-index="{{num+1}}">Some Other Div</div>
-```
-
-Most useful for setting/toggling boolean attributes like `disabled`, `hidden`, etc.
-
-## 10. Error Boundaries – `data-err`
-
-```html
-<div data-err="{{error = $err.message}}">
-  Risky computation: {{1n / 0n}}
-</div>
-```
-
-Supports nested boundaries and async (`await` or returned Promise).
-
-## 11. Dynamic Views – `data-v`
-
-Ideal for lightweight SPA / router views.
-
-```html
-<main data-v="{{$r.currentView}}"></main>
-<button data-on.click="{{$r.updateView($r.currentView,'Some <b>HTML</b> and {{someVar}}',{someVar:'CSS'})}}">Update View</button>
-```
-
-**Security note**: only use trusted HTML.
-
-## 12. Advanced
-
-### Escape Hatches
-
-- `data-exec` / `data-exec.async` – per-element lifecycle
-- `data-no-refs` – isolate component from global refs
-- `data-can-recurse` – disable template recursion check, useful for tree-like structures rendering
-- `$r.watch(…)` for side-effects & computed-like logic (`$r.unwatch(…)` to stop watching)
-- Deep state mutations are fully supported
-- `:attr-name` Deferred/lazy evaluation for attributes prefixed with `:`
-
-### Module Imports (in templates/components)
-
-Scripts of `type="module"` are supported inside templates and views
-
-```html
-<template id="my-component" data-wrap="div">
-  <script type="module">
-    import * as external from 'path/to/module.js'
-    // or import * as external from 'https://domain.tld/module.js'
-    // or using import maps: import * as external from 'my-module'
-    export function create(state, $r) {
-      state.num = external.num
-    }
-  </script>
-  <div>num: {{num}}</div>
-</template>
-
-<r-my-component></r-my-component>
-```
+_
 
 ## Security & Responsibility
 
@@ -341,4 +652,10 @@ Scripts of `type="module"` are supported inside templates and views
 You must ensure that:
 
 - expressions are trusted
-- `data-v` HTML is trusted
+- `view` HTML is trusted
+
+_
+
+## License & Usage
+
+See `COPYRIGHT.txt` for permitted usage and restrictions.

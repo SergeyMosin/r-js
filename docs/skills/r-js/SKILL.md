@@ -13,7 +13,7 @@ Use this skill when working on an application that uses **r-js**.
 - Treat the plain JavaScript state object as the source of truth. Initialize an application with `R(rootElement, initialState, optionalCreateFn)`.
 - Prefer direct, explicit bindings in markup over hidden abstractions.
 - Keep solutions small and predictable. Avoid adding dependencies or framework-like layers that r-js does not require.
-- Use ordinary JavaScript in `{{ expression }}` bindings. Remember that expressions execute as JavaScript, not as a restricted template language.
+- Use ordinary JavaScript in `{{ expression }}` bindings. Remember that expressions execute as JavaScript.
 - Do not assume behavior that is not documented in the supplied references. If an API detail is unclear or references disagree, call out the uncertainty and ask for or inspect the implementation rather than inventing semantics.
 
 
@@ -26,135 +26,27 @@ Use this skill when working on an application that uses **r-js**.
    * **yarn:** `yarn add @rjs-dev/core`
    * **bun:** `bun add @rjs-dev/core`
 
-
-## API Variants
-
-r-js supports two HTML attribute API variants:
-- Standard API: `data-` prefixed attributes.
-- Alternative API: attributes without the `data-` prefix and some attribute name changes.
-
-Both APIs use the same underlying framework, state model, JavaScript expressions, component system, and runtime utilities. Standard API to Alternative API attribute mapping is available at [references/alternative-API.md](references/alternative-API.md)
-
-### API Selection
-
-1. Follow the API variant already used by the project.
-2. If the project uses `r.alt.min.js` or `r.stg.alt.min.js`, use the Alternative API.
-3. If the project uses `r.min.js` or `r.stg.min.js`, use the Standard API.
-4. If the variant cannot be determined, ask before generating framework-specific markup.
-5. Never mix Standard and Alternative API attributes in the same application.
-
-#### API selection via `import` ( when installed with `npm` )
-
-* **Standard API:**
-  ```js
-  import R from '@rjs-dev/core';
-  ```
-* **Alternative API:**
-  ```js
-  import R from '@rjs-dev/core/alt';
-  ```
-* **Consistency constraint:** Do NOT mix `@rjs-dev/core` and `@rjs-dev/core/alt` within the same project/file
-
-
 ## Reference workflow
 
 Read the relevant reference before writing or changing framework-specific code:
 
 | Task | Reference |
 |---|---|
-| Lookup core directives and basic usage patterns | [documentation.md](references/documentation.md) |
-| Check exact API signatures, directive syntax, modifiers, special variables, and component behavior | [API-reference.md](references/API-reference.md) |
-| Lookup Standard API to Alternative API mapping | [alternative-API.md](references/alternative-API.md) |
-| Quick overview of the framework (Quick Start Guide) | [quick-start.md](references/quick-start.md) |
+| Quick Reference to the API | [reference.md](references/reference.md) |
+| Detailed Documentation | [documentation.md](references/documentation.md) |
+| Quick Start Guide | [quick-start.md](references/quick-start.md) |
 | TypeScript declaration file | [r.d.ts](references/r.d.ts) |
-| Single File Components | [single-file-components.md](references/single-file-components.md) |
 
-Use the API Reference as the first stop for exact syntax and API contracts. Use the detailed Documentation for examples and usage context. The README is an overview, not a substitute for the API contract.
+Use the Quick Reference to the API as the first stop for exact syntax and API contracts. Use the detailed Documentation for examples and usage context. 
 
-The reference files are preserved from the supplied project documents. Do not silently rewrite their claims. If a requested feature is absent from these references, say so and distinguish any inference from documented behavior.
+## Strict Syntax Guardrails (Avoid Common Mistakes)
+When generating `r-js` code, adhere strictly to these rules instead of guessing syntax from Vue, Alpine, or React:
 
-## Application initialization
-
-Initialization (using ES Modules):
-
-```html
-<div id="app" hidden>
-  <p>Hello {{name}}</p>
-  <button data-on:click="{{count++}}">Count: {{count}}</button>
-</div>
-
-<script type="module">
-  import R from 'path/to/r.min.mjs';
-  const state = R(document.getElementById('app'), {
-    name: 'World',
-    count: 0
-  });
-</script>
-```
-
-Initialization (using global R function):
-
-```html
-<div id="app" hidden>
-  <p>Hello {{name}}</p>
-  <button data-on:click="{{count++}}">Count: {{count}}</button>
-</div>
-
-<script src="path/to/r.min.js"></script>
-<script>
-  const state = R(document.getElementById('app'), {
-    name: 'World',
-    count: 0
-  });
-</script>
-```
-
-Key points:
-
-- `R(root, initialState, create?)` returns the reactive state proxy.
-- State mutations, including supported deep object and array mutations, drive DOM updates.
-- Updates are documented as synchronous and deterministic.
-- The optional initialization callback receives `(state, $r)` and is the place to extend the global `$r` utilities.
-
-## Markup and directives
-
-Common features include (using Standard API):
-
-- `{{ expression }}` for text interpolation.
-- `data-on:event` for event handlers.
-- `data-m` for two-way model binding.
-- `data-s:*` for one-way attribute/property setters.
-- `data-if`, `data-elif`, and `data-else` for conditional rendering.
-- `data-f` for list rendering.
-- `data-pr:prop` for read-only component props
-- `data-p:prop` for read-write component props.
-- `data-ps:prop` for scoped/local prop initialization.
-- `data-r` for element references.
-- `data-h:*` for extracting state from pre-rendered HTML.
-- `data-exec` for per-element lifecycle hooks.
-- `data-err` for error boundaries.
-- `data-shadow` for component Shadow DOM.
-- `data-v` for rendering a dynamic view object.
-
-Before using a directive, check its section in `references/API-reference.md` for its precise syntax, scope, modifiers, and limitations.
-
-## Expressions and variable scope
-
-- Expressions are plain JavaScript functions.
-- Names beginning with `_` are special non-reactive/local names and are not looked up in application state. Use this convention for callback parameters and local variables inside expressions, as documented.
-- `$evt`, `$err`, `$r`, and `this` are special/reserved variables only in their documented contexts. Do not use them as if they were universally available.
-
-## Components
-
-- Define components with `<template id="...">` and instantiate them with the corresponding `<r-...>` element.
-- `<template>` must have an `id` attribute (e.g., `<template id="my-button">`), which maps to `<r-my-button></r-my-button>`
-- Check the references for prop directionality, slots, wrapping multiple root nodes, recursion, event emission, and Shadow DOM.
-- Unless `data-wrap="<tag>"` is specified on `<template>`, the template content **must** have exactly one root HTML element
-- `data-pr:` props are read-only; `data-p:` props are read-write only for a single-variable binding. Do not assume arbitrary expressions are writable.
-- Component instances receive scoped `$r` objects. Local keys can shadow global keys.
-- Component lifecycle functions are `create(state, refs)` and `kill(state, refs)`, defined in the component template's script as documented.
-- At most **one** `<script>` or `<script type="module">` tag is allowed per `<template>`
-- Use Single File Components (SFCs) if necessary as per [references/single-file-components.md](references/single-file-components.md)
+- **Kebab-Case Attributes for CamelCase State:** Always convert `camelCase` variable/property names to `kebab-case` in HTML attributes (e.g., `p:user-name="{{userName}}"`, `set:scroll-top="{{scrollTop}}"`).
+- **Adjacent Conditional Siblings:** Elements using `elif="{{...}}"` and `else` **must** immediately follow the preceding `if` or `elif` element as next-element siblings.
+- **Component Definitions:** Define components with `<template id="my-comp">` and instantiate them as `<r-my-comp></r-my-comp>` (lowercase, hyphenated, explicit closing tag required).
+- **Defer Browser-Evaluated Attributes:** Prefix `src` or `style` with a colon (`:src="{{imgUrl}}"`, `:style="color: {{c}}"`) so the browser does not make invalid network requests or throw CSS parse warnings before `r-js` evaluates them.
+- **Security:** `r-js` does **not** sanitize or escape HTML. Never pass untrusted user input into expressions or `$r.updateView(...)` HTML strings.
 
 
 ## `$r` utilities
@@ -170,7 +62,7 @@ Treat these as important constraints in every implementation and code review:
 
 - r-js does not escape or sanitize expressions or HTML.
 - `{{ expression }}` executes JavaScript.
-- HTML supplied to `data-v` must be trusted.
+- HTML supplied to `view` elements must be trusted.
 - Never place untrusted user-controlled content into executable expressions or trusted-HTML rendering paths.
 - Do not describe r-js as providing automatic HTML sanitization or XSS protection.
 
@@ -179,15 +71,13 @@ Treat these as important constraints in every implementation and code review:
 Before delivering code:
 
 1. Confirm the code uses r-js rather than accidentally introducing another framework's conventions.
-2. Confirm the choice of API: Standard or Alternative API and use it consistently throughout the codebase.
-3. Verify every directive and modifier against the API Reference.
-4. Check expression variable names, especially underscore-prefixed callback/local variables.
-5. Check whether a component prop is intended to be read-only (`data-pr`) or read-write (`data-p`).
-6. Check lifecycle cleanup and watcher cleanup where applicable.
-7. Check conditional sibling ordering and list-rendering syntax.
-8. Treat `data-v` content and all expression inputs as trusted-only.
-9. Keep the solution dependency-free unless the task requires otherwise.
-10. State any behavior that is not established by the supplied documentation as an assumption, not a fact.
+2. Verify every directive and modifier against the API Reference.
+3. Check expression variable names, especially underscore-prefixed callback/local variables.
+4. Check whether a component prop is intended to be read-only (`pr:*`) or read-write (`p:*`).
+5. Check lifecycle cleanup and watcher cleanup where applicable.
+6. Check conditional sibling ordering and list-rendering syntax.
+7. Keep the solution dependency-free unless the task requires otherwise.
+8. State any behavior that is not established by the supplied documentation as an assumption, not a fact.
 
 ## Scope boundaries
 
@@ -195,8 +85,8 @@ This skill describes the public usage documented in the supplied r-js README, AP
 
 ## Runnable examples
 
-Runnable, one-file-per-topic examples are in [examples/](examples/). Each HTML file is intended to be opened from a local project setup with the r-js distribution available at the path shown in its script tag. Standard API example are in [examples/standard-api](examples/standard-api/), Alternative API examples are in [examples/alternative-api/](examples/alternative-api/).
+Runnable, one-file-per-topic examples are in [examples/](examples/). Each HTML file is intended to be opened from a local project setup with the r-js distribution available at the path shown in its script tag.
 
 ## Developer Experience
-Vite Plugin [@rjs-dev/vite-plugin](https://www.npmjs.com/package/@rjs-dev/vite-plugin) ([GitHub Repo](https://github.com/SergeyMosin/r-js-vite-plugin))
-
+- Vite Plugin [@rjs-dev/vite-plugin](https://www.npmjs.com/package/@rjs-dev/vite-plugin) ([GitHub Repo](https://github.com/SergeyMosin/r-js-vite-plugin))
+- Project Initializer [@rjs-dev/create](https://www.npmjs.com/package/@rjs-dev/create) ([GitHub Repo](https://github.com/SergeyMosin/r-js-create))

@@ -13,7 +13,7 @@ You only need:
 ### 1. Include r-js
 
 ```html
-<script src="r.min.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/SergeyMosin/r-js@latest/dist/r.min.js"></script>
 ```
 
 That’s it.
@@ -53,7 +53,7 @@ You now have a reactive app.
 ```html
 <div id="app" hidden>
   Count: {{count}}
-  <button data-on:click="{{count++}}">+</button>
+  <button on:click="{{count++}}">+</button>
 </div>
 
 <script>
@@ -76,8 +76,8 @@ You now have a reactive app.
   Styled Text
 </div>
 
-<button data-on:click="{{color='red'}}">Red</button>
-<button data-on:click="{{size+=2}}">Bigger</button>
+<button on:click="{{color='red'}}">Red</button>
+<button on:click="{{size+=2}}">Bigger</button>
 ```
 
 State drives **everything**.
@@ -87,7 +87,7 @@ State drives **everything**.
 ### 6. Two-Way Input Binding
 
 ```html
-<input data-m="{{text}}">
+<input model="{{text}}">
 <p>You typed: {{text}}</p>
 ```
 
@@ -101,17 +101,13 @@ No glue code required.
 ### 7. Conditional Rendering
 
 ```html
-<div data-if="{{show}}">
-  Visible
-</div>
-<div data-else>
-  Hidden
-</div>
+<div if="{{show}}">Visible</div>
+<div else>Hidden</div>
 
-<button data-on:click="{{show=!show}}">Toggle</button>
+<button on:click="{{show=!show}}">Toggle</button>
 ```
 
-* Elements are removed from the DOM when false
+* Elements are removed from the DOM when condition is false
 
 ---
 
@@ -119,12 +115,12 @@ No glue code required.
 
 ```html
 <ul>
-  <li data-f="{{items => item}}">
+  <li each="{{items => item}}">
     {{item}}
   </li>
 </ul>
 
-<button data-on:click="{{items.push('new item')}}">
+<button on:click="{{items.push('new item')}}">
   Add
 </button>
 ```
@@ -138,13 +134,14 @@ Arrays are fully reactive.
 ```html
 <template id="counter">
   Count: {{count}}
-  <button data-on:click="{{count++}}">+</button>
+  <button on:click="{{count++}}">+</button>
 </template>
 
-<r-counter data-p:count="{{count}}"></r-counter>
+<r-counter p:count="{{count}}"></r-counter>
 ```
 
 * Templates are plain HTML
+* Defined with `<template id="...">` and rendered with  `<r-...></r-...>`
 * Props are explicit
 * Two-way binding is opt-in
 
@@ -154,10 +151,10 @@ Arrays are fully reactive.
 
 ```html
 <template id="child">
-  <button data-on:click="{{$r.emit('done', 1)}}">Done</button>
+  <button on:click="{{$r.emit('done', 1)}}">Done</button>
 </template>
 
-<r-child data-on:done="{{total += $evt.detail}}"></r-child>
+<r-child on:done="{{total += $evt.detail}}"></r-child>
 ```
 
 Use events for **child → parent** communication.
@@ -167,7 +164,7 @@ Use events for **child → parent** communication.
 ### 11. Error Boundaries
 
 ```html
-<div data-err="{{shownError=$err.message}}">
+<div err="{{shownError=$err.message}}">
   {{a / zero}}
 </div>
 ```
@@ -179,7 +176,7 @@ Errors are **contained**, not fatal.
 ### 12. Shadow DOM (Optional)
 
 ```html
-<r-widget data-shadow></r-widget>
+<r-widget shadow></r-widget>
 ```
 
 Use Shadow DOM **when you want style isolation**.
@@ -189,4 +186,3 @@ Use Shadow DOM **when you want style isolation**.
 ### License & Usage
 
 See [COPYRIGHT.txt](./../COPYRIGHT.txt) for permitted usage and restrictions.
-

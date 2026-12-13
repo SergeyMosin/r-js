@@ -6,18 +6,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>List rendering — r-js example</title>
   <!-- Adjust this path if your r-js distribution is elsewhere. -->
-  <script src="../../../../../dist/r.min.js"></script>
+  <script src="../../../../pub/dist/r.min.js"></script>
 </head>
 
 <body>
   <div id="app" hidden>
     <ul>
-      <li data-f="{{items => item, index}}">
+      <li each="{{items => item, index}}">
         {{index + 1}}. {{item}}
       </li>
     </ul>
-    <button data-if="{{!items.includes('JS')}}"
-            data-on:click="{{items.push('JS')}}">Add JavaScript</button>
+    <button if="{{!items.includes('JS')}}"
+            on:click="{{items.push('JS')}}">Add JavaScript</button>
+    <button else
+            on:click="{{items.sort()}}">Sort Items</button>
   </div>
 
   <script>
