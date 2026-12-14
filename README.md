@@ -81,14 +81,13 @@ npm create @rjs-dev
 
 ### Documentation
 
-* Quick Start Guide - [/docs/skills/r-js/references/quick-start.md](/docs/skills/r-js/references/quick-start.md)
-* Detailed Docs - [/docs/skills/r-js/references/documentation.md](/docs/skills/r-js/references/documentation.md)
+* Quick Start Guide - [/docs/references/quick-start.md](/docs/references/quick-start.md)
+* Detailed Docs - [/docs/references/documentation.md](/docs/references/documentation.md)
+* Examples - [/docs/examples/](/docs/examples/)
   
 **Other refs:**
 * Error Codes (Production Mode)  - [/src/errors.js](/src/errors.js)
 * TypeScript declaration file - [/dist/r.d.ts](/dist/r.d.ts)
-* r.js SKILL.md - [/docs/skills/r-js/SKILL.md](/docs/skills/r-js/SKILL.md)
-* Skill install instructions - [/docs/skills/README.md](/docs/skills/README.md) 
 
 ---
 
@@ -101,7 +100,7 @@ npm create @rjs-dev
 
 ### Status
 
-**v0.15.0 - API Testing (closed beta)**
+**v0.15.1 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 
