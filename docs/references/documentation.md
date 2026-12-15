@@ -72,19 +72,19 @@ _
 | `elif` | Conditional rendering (else if) | `<div elif="{{someVar===123}}">…</div>` |
 | `else` | Conditional rendering | `<div else>…</div>` |
 | `each` | List rendering | `<li each="{{items => item, index}}">{{index+1}}. {{item.name}}</li>` |
-| `each.start` | Partial List rendering (start) | `<li each="{{items => item}}" each.start="2">{{item.name}}</li>` |
-| `each.len` | Partial List rendering (length) | `<li each="{{items => item}}" each.len="3">{{item.name}}</li>` |
-| `each.key` | List item equality checks | `<li each="{{arr => item}}" each.key="prop">{{item}}</li>` |
-| `set:*` | Attribute Setter (one-way) | `<button set:disabled="{{isDisabled}}">Some Button</button>` |
+| `each:start` | Partial List rendering (start) | `<li each="{{items => item}}" each:start="2">{{item.name}}</li>` |
+| `each:len` | Partial List rendering (length) | `<li each="{{items => item}}" each:len="3">{{item.name}}</li>` |
+| `each:key` | List item equality checks | `<li each="{{arr => item}}" each:key="prop">{{item}}</li>` |
 | `p:*` | Component prop (read-write) | `<r-my-input p:value="{{form.name}}">` |
 | `pr:*` | Component prop (read-only) | `<r-card pr:title="{{post.title}}">` |
-| `ps:*` | Scoped prop initializer (one-shot) | `<div if={{cond}} ps:some-prop="initial value">` |
+| `ps:*` | Scoped prop initializer | `<div if={{cond}} ps:some-prop="initial value">` |
 | `wrap` | Auto wrap multi-element templates | `<template id="btn" wrap="button">...</template>` |
 | `h:*`| Hydrate / extract state from HTML | `<span h.num:text-content="{{count}}">42</span>` |
-| `ref` | Register an element ref on `$r` global | `<div ref="$r.myDiv">…</div>` |
+| `ref` | Register an element ref on global or component-scoped `$r` | `<div ref="$r.myDiv">…</div>` |
 | `can-recurse` | Disable template recursion check | `<r-item each="{{item.children => item}}" can-recurse>...</r-item>` |
 | `no-refs` | Block component access to global `$r` | `<r-comp no-refs></r-comp>` |
-| `exec` | Element lifecycle hook (runs on render) | `exec="{{status='loading'}}"` |
+| `exec` | Element lifecycle hook | `exec="{{status='loading'}}"` |
+| `.*` | Element property setter | `<button .disabled="{{isDisabled}}">Click Me</button>` |
 | `err` | Error boundary | `<div err="{{error=$err.message}}">{{$r.risky()}}</div>` |
 | `shadow` | Enable Shadow DOM | `<r-comp shadow>` |
 | `view` | Register an element as `view` host | `<div view="{{$r.myView}}"></div>` |
@@ -128,7 +128,7 @@ _
 <input type="radio" model="{{speed}}" value="medium">
 <input type="radio" model="{{speed}}" value="high">
 
-<!-- single single var select -->
+<!-- single var select -->
 <select model="{{flag}}">
   <option value="off">Off</option>
   <option value="on">On</option>
@@ -149,7 +149,7 @@ _
 | `.num`   | Cast input value to a number                 | `input`, `textarea`, `select` |
 | `.lazy`  | Bind to `change` event  (instead of `input`) | `input`, `textarea`           |
 
-- Modifiers can be chained, ex: `model.num.lazy="{{someNumber}}"`
+- Modifiers can be chained, e.g. `model.num.lazy="{{someNumber}}"`
 - `.num` modifier is best effort or fail to `0` (except `empty strings`).
 
 #### `.num` value casting
@@ -202,32 +202,32 @@ _
 |---|---|
 | `.start` | Start rendering from this index |
 | `.len` | Only render at most this many items |
-| `.key` | Use this property for equality checks during list updates, reordering, etc. |
+| `.key` | Identifies list items by the specified property during updates and reordering |
 
 ```html
 <!-- skips the first item -->
 <li each="{{todos => todo}}"
-    each.start="1">
+    each:start="1">
   {{todo.title}}
 </li>
 
 <!-- renders at most 5 items starting at index set by var `pos` -->
 <li each="{{todos => todo}}"
-    each.start="{{pos}}"
-    each.len="5">
+    each:start="{{pos}}"
+    each:len="5">
   {{todo.title}}
 </li>
 
 <!-- use `todo.id` for tracking and equality checks -->
 <li each="{{todos => todo}}"
-    each.key="id">
+    each:key="id">
   {{todo.title}}
 </li>
 ```
 
 ---
 
-### Attribute value bindings and setters – `{{expr}}` / `set:*`
+### Attribute value bindings – `attr-name="{{expr}}"`
 
 ```html
 <div class="{{myClass}} other-class" ></div>
@@ -235,21 +235,13 @@ _
 <!-- conditional expression -->
 <div class="{{ someVar === 1 ? myClass : 'other-class' }}"></div>
 
-<!-- use `set:*` for boolean attrs -->
-<div set:hidden="{{isHidden}}"></div>
-
-<!-- deferred evaluation, use `:` prefix (prevent an http request to invalid url) -->
+<!-- deferred evaluation, use `:` prefix (prevent HTTP requests to invalid url) -->
 <img :src="{{imageUrl}}" />
-<!-- or use a setter -->
-<img set:src="{{imageUrl}}" />
 
-<!-- 'set:*' can be used to set Non-reflected DOM properties -->
-<div set:scroll-top={{scrollTop}} ></div>
 ```
 - Everything inside `{{ }}` is considered a JS expression/variable.
-- Multiple expressions on a single attribute are supported, ex: `class="{{class1}} {{class2}}"`
-- Use `set:*` to bind to boolean (`hidden`, `disabled`, etc) and non-reflected DOM (`scrollTop`, etc) properties
-- When using `set:*` camelCase attrs must be converted to kebab-case, ex: `set:scroll-top` instead of `set:scrollTop`
+- Multiple expressions on a single attribute are supported, e.g. `class="{{class1}} {{class2}}"`
+- Attributes are set using `element.setAttribute('attr-name', val)`.
 
 #### Deferred/lazy attribute evaluation
 
@@ -259,6 +251,23 @@ Attribute names can be prefixed with a colon (`:`) to defer evaluation on attrib
 |---|---|
 | `<img :src="{{imageUrl}}"/>` | Prevents an invalid request to the literal `{{imageUrl}}` URL |
 | `<div :style="color: {{color}}">test</div>` | Prevents "Error in parsing value for ‘color: {{color}}’. Declaration dropped."|
+
+---
+
+### Element property bindings – `.prop="{{expr}}"`
+
+Use the `.`(dot) prefix to bind to DOM element properties including non-reflected DOM properties. 
+
+```html
+<div .hidden="{{isHidden}}">Content</div>
+
+<button .disabled="{{isDisabled}}">Click me</button>
+
+<div .scroll-top="{{scrollTop}}"></div>
+```
+- Everything inside `{{ }}` is considered a JS expression/variable.
+- Important: camelCase property names must be written in kebab-case in HTML markup, e.g. `.scroll-top` instead of `.scrollTop`
+- Properties are set directly using `element.prop = value`.
 
 ---
 
@@ -325,14 +334,14 @@ Components are defined using `<template id="...">` tags and instantiated using t
 </r-card>
 ```
 - Syntax: `p[r|s]:var-name="{{expression}}"` or `p[r|s]:var-name="value"`
-- `camelCase` variable names **MUST** be set via `kebab-case` attributes, ex: `p:var-name` for `varName`.
+- `camelCase` variable names **MUST** be set via `kebab-case` attributes, e.g. `p:var-name` for `varName`.
 - Numeric strings like `p:count="123"` are automatically cast to numbers (same as `p:count="{{123}}"`).
 - Both the classic one-way parent → child and two-way child ↔ parent data flows are supported as per table below.
 
 | Variant | Mode | Description |
 | ------- | ------- | ----------- |
 | `pr:*` | One-way / Read-only | Classic parent → child data flow, but mutations are not allowed from within the component. <br /> Even deep object props are read-only. Example: `pr:title="{{post.title}}"` |
-| `p:*` | Two-way or One-way | Simple/single-var expressions like `p:title="{{title}}"` are two-way bound.<br /> Complex expressions like `p:title="{{title + ' ' + subtitle}}"` fallback to read-only mode. |
+| `p:*` | Two-way or One-way | Simple/single-var expressions like `p:title="{{title}}"` or `p:title="{{post.title}}"` are two-way bound.<br /> Complex expressions like `p:title="{{title + ' ' + subtitle}}"` fallback to read-only mode. |
 | `ps:*` | Scoped One-way | Component gets its own **shallow** copy of the data. Because the copy is shallow,<br> object prop mutations will affect the parent. Example: `ps:post="{{post}}"` |
 
 #### Default props (optional)
@@ -351,7 +360,7 @@ Component `<template id="...">` definitions can have optional default props, oft
 
 ### Component Lifecycle Hooks – `create`/`kill`
 
-Components have two optional lifecycle hooks: `create` and `kill`. These are called **before** the component is created and destroyed, respectively.
+Components have two optional lifecycle hooks: `create` and `kill`. The `create` hook runs **before** the component is created, while `kill` runs before it is destroyed.
 
 ```html
 <template id="card"
@@ -414,7 +423,7 @@ _
 
 `$r` is a **runtime-owned utility and reference container**. Use it to add functions, constants, and references that can be accessed from HTML markup.
 
-Adding functions to `$r` is preferred over adding them to the `state` object. This is the idiomatic way to extend functionality while keeping `state` clean and focused on data only. Component scoped `$r` properties shadow global `$r` keys. 
+Adding functions to `$r` is preferred over adding them to the `state` object. This is the idiomatic way to extend functionality while keeping `state` clean and focused on data only. Component-scoped `$r` properties shadow global `$r` keys. 
 
 #### Extending `$r` at initialization
 
@@ -479,10 +488,10 @@ $r.watch("{{someVar}}", v => {
 ```js
 const watchRemoved = $r.unwatch("{{someVar}}", someCallback)
 ```
-- Returns `true` if un-watch was successful, `false` if it couldn't find the watch or the watch was already removed
+- Returns `true` if unwatch was successful, `false` if it couldn't find the watch or the watch was already removed
 
 
-#### `$r.attach(templateId, anchorElement, state, readyCallback?):object`
+#### `$r.attach(templateId, anchorElement, ?state, readyCallback?):object`
 
 ```js
 const stateProxy = $r.attach('some-id', document.getElementById('my_anchor'), {data:'abc'});
@@ -505,7 +514,7 @@ const isDetached = $r.detach('some-id');
 ```js
 const state = $r.updateView($r.myView, 'Hello <em>{{name}}</em>!', {name:'World'});
 ```
-- Used to manage `views`, ex: `<div view="{{$r.myView}}"></div>`
+- Used to manage `views`, e.g. `<div view="{{$r.myView}}"></div>`
 
 _
 
@@ -513,7 +522,7 @@ _
 
 ### Hydration – `h:*`
 
-Pre-Rendered State Extraction, server-rendered HTML → reactive state on client.
+Hydration extracts initial state from pre-rendered HTML and makes it available as reactive state.
 
 ```html
 <div h:text-content="{{title}}">Welcome to r-js</div>
@@ -571,7 +580,7 @@ Pre-Rendered State Extraction, server-rendered HTML → reactive state on client
 <div exec.async="{{await fn()}}">
 ```
 
-- Executes **before** are rendered
+- Runs **before** the element and children are processed and rendered
 - `this` refers to the DOM element Proxy
 - Advanced: use `this.valueOf()` to access the raw DOM element
 
@@ -630,7 +639,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ### Special Variable Names
 
-Variable names starting with an `_` (underscore) are not reactive (excluded from the state object).
+Variables whose names start with an underscore (`_`) are non-reactive and excluded from the reactive state
 ```html
 <div each="{{arr.map(_i=>_i+1) => item}}">
 ```
@@ -647,7 +656,7 @@ _
 
 ## Security & Responsibility
 
-**r-js performs no sanitization / escaping**.
+**r-js performs no sanitization / escaping, untrusted content must not be inserted into executable expressions or HTML rendering paths.**.
 
 You must ensure that:
 

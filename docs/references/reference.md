@@ -1,6 +1,6 @@
 # r-js Quick Reference
 
-**r-js** is a state-first, zero-build, no-virtual-DOM mini framework binding plain JS objects directly to the DOM via HTML attributes and `{{ }}` interpolations.
+**r-js** is a state-first, zero-build, no virtual-DOM mini framework that binds plain JS objects directly to the DOM via HTML attributes and `{{ }}` interpolations.
 
 ## Initialization
 ```js
@@ -21,12 +21,13 @@ const state = R(rootElement, initialState, (state, $r) => {
 | **Events** | `on:click="{{count++}}"`<br>`on.async:click="{{await fn()}}"` | `$evt` is the native `Event` object. Use `on.async:*` for async handlers. |
 | **Two-way Binding** | `model="{{val}}"`<br>`model.num.lazy="{{num}}"` | Supports `input`, `textarea`, `select`.<br>• Checkbox boolean: `model="{{flag}}"`<br>• Checkbox array: `model="{{arr[]}}" value="a"`<br>• `.num`: casts to number; invalid strings fall back to `0` (`''` stays `''`).<br>• `.lazy`: binds to `change` instead of `input`. |
 | **Conditionals** | `if="{{cond}}"`<br>`elif="{{cond2}}"`<br>`else` | Removes elements from DOM when false. `elif` and `else` **must** be immediate next-element siblings. |
-| **List Rendering** | `each="{{items => item, idx}}"`<br>`each.start="1"`<br>`each.len="5"`<br>`each.key="id"` | Index alias is optional. Supports `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`.<br>• If `if` and `each` are on the same element, `if` evaluates first.<br>• On components, `item` is auto-injected as **read-write** into component scope. |
-| **Attributes** | `class="{{a}} {{b}}"`<br>`:src="{{url}}"`<br>`set:disabled="{{bool}}"`<br>`set:scroll-top="{{pos}}"` | • Prefix `:` defers evaluation to prevent premature browser requests/warnings.<br>• `set:*` sets boolean attributes and non-reflected DOM properties.<br>• Convert `camelCase` DOM properties to `kebab-case` (`set:scroll-top`). |
-| **Props** | `p:var-name="{{path}}"`<br>`pr:var-name="{{expr}}"`<br>`ps:var-name="{{val}}"` | **Must use `kebab-case` attributes for `camelCase` state vars.**<br>• `p:*`: Two-way bound for single variables/paths (`{{title}}`, `{{post.title}}`); falls back to read-only for complex expressions (`{{a + b}}`).<br>• `pr:*`: Strictly read-only (including deep properties).<br>• `ps:*`: Scoped one-way **shallow** copy (also usable inline on `if`/`each` blocks). Numeric literals like `p:count="123"` auto-cast to numbers. |
+| **List Rendering** | `each="{{items => item, idx}}"`<br>`each:start="1"`<br>`each:len="5"`<br>`each:key="id"` | Index alias is optional. Supports `push`, `pop`, `shift`, `unshift`, `splice`, `sort`, `reverse`.<br>• If `if` and `each` are on the same element, `if` evaluates first.<br>• On components, `item` is auto-injected as **read-write** into component scope. |
+| **Element Attributes** | `class="{{a}} {{b}}"`<br>`:src="{{url}}"` | • Prefix `:` defers evaluation to prevent premature browser requests/warnings<br>• Attributes are set using `element.setAttribute('attr-name', val)`. |
+| **Element Properties** | `.disabled="{{bool}}"`<br>`.scroll-top="{{pos}}"` | • Convert `camelCase` DOM properties to `kebab-case` (`.scroll-top`).<br>• Properties are directly set using `element.propName = val`. |
+| **Component Props** | `p:var-name="{{path}}"`<br>`pr:var-name="{{expr}}"`<br>`ps:var-name="{{val}}"` | **Must use `kebab-case` attributes for `camelCase` state vars.**<br>• `p:*`: Two-way bound for single variables/paths (`{{title}}`, `{{post.title}}`); falls back to read-only for complex expressions (`{{a + b}}`).<br>• `pr:*`: Strictly read-only (including deep properties).<br>• `ps:*`: Scoped one-way **shallow** copy (also usable inline on `if`/`each` blocks). Numeric literals like `p:count="123"` auto-cast to numbers. |
 | **Hydration** | `h:text-content="{{title}}"`<br>`h.num:text-content="{{n}}"`<br>`h.bool:hidden="{{flag}}"` | Extracts server-rendered DOM properties into initial reactive state. Modifiers: `.str` (default), `.num`, `.bool`. |
 | **Refs** | `ref="$r.myDiv"` | Registers element `Proxy` on `$r` (`$r.` prefix required). Use `$r.myDiv.valueOf()` for raw DOM node. |
-| **Element Hooks** | `exec="{{fn()}}"`<br>`exec.async="{{await fn()}}"` | Runs **before** element is rendered. `this` is the DOM element `Proxy` (`this.valueOf()` for raw node). |
+| **Element Hooks** | `exec="{{fn()}}"`<br>`exec.async="{{await fn()}}"` | Runs **before** the element and children are  rendered. `this` is the DOM element `Proxy` (`this.valueOf()` for raw node). |
 | **Error Boundary** | `err="{{errMsg = $err.message}}"` | Catches sync and async errors (requires `await` or returned Promise). `$err` is the thrown error. Supports nesting. |
 | **Shadow DOM** | `shadow`<br>`shadow="article\|border:1px solid #ccc"` | Works on native elements and components. Default host: `<div style="display:inline;">`. |
 | **Dynamic Views** | `view="{{$r.myView}}"` | Registers a view host managed via `$r.updateView(...)`. |
@@ -58,6 +59,15 @@ Defined via `<template id="name">` and instantiated as `<r-name></r-name>` (must
 ```
 - **Module scripts:** `<script type="module">` must explicitly `export function create` and `export function kill`.
 - **Component `$r`:** Properties added to `$r` inside a component shadow global `$r` keys.
+
+
+### Component properties variants
+
+| Variant | Mode | Description |
+| ------- | ------- | ----------- |
+| `pr:*` | One-way / Read-only | Classic parent → child data flow, but mutations are not allowed from within the component. <br /> Even deep object props are read-only. Example: `pr:title="{{post.title}}"` |
+| `p:*` | Two-way or One-way | Simple/single-var expressions like `p:title="{{title}}"` or `p:title="{{post.title}}"` are two-way bound.<br /> Complex expressions like `p:title="{{title + ' ' + subtitle}}"` fallback to read-only mode. |
+| `ps:*` | Scoped One-way | Component gets its own **shallow** copy of the data. Because the copy is shallow,<br> object prop mutations will affect the parent. Example: `ps:post="{{post}}"` |
 
 ---
 

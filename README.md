@@ -55,7 +55,7 @@ npm create @rjs-dev
 - Event listeners `on:click`, `on:keyup`, etc.
 - Conditional rendering `if` / `elif` / `else`
 - List rendering `each`
-- Partial list rendering `each.start` / `each.len`
+- Partial list rendering `each:start` / `each:len`
 - Lightweight components via `<template id="…">` + `<r-…>`
 - Read-only `pr:*` and two-way `p:*` props
 - Shadow DOM support per component
@@ -100,12 +100,19 @@ npm create @rjs-dev
 
 ### Status
 
-**v0.15.2 - API Testing (closed beta)**
+**v0.16.0 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 
 Outstanding items:
 - List `hydration` not yet implemented or tested.
+
+---
+
+### Companion Packages
+
+- Vite plugin for r-js - [@rjs-dev/vite-plugin](https://www.npmjs.com/package/@rjs-dev/vite-plugin)
+-  Installer for the r-js AI Agent Skill - [@rjs-dev/create-skill](https://www.npmjs.com/package/@rjs-dev/create-skill)
 
 ---
 
