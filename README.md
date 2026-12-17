@@ -100,7 +100,7 @@ npm create @rjs-dev
 
 ### Status
 
-**v0.16.0 - API Testing (closed beta)**
+**v0.16.1 - API Testing (closed beta)**
 
 API and features are nearly finalized.
 
