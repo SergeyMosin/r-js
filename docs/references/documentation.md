@@ -637,6 +637,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
 ---
 
+### Path alias / module resolution – `path-alias`
+
+`r-js` supports the `@/` path alias for module resolution. You can use it in `import` statements.
+
+```js
+import { something } from '@/file.js'
+```
+
+By default, `@/` resolves to `/` (the root directory). However, you can add the `path-alias` attribute to your root element to resolve `@/` to a different directory:
+
+```html
+<!-- In this example, all `@/` imports resolve to `/some/folder/` -->
+<div id="app" path-alias="/some/folder">
+  My App Content
+</div>
+```
+
+---
+
 ### Special Variable Names
 
 Variables whose names start with an underscore (`_`) are non-reactive and excluded from the reactive state
