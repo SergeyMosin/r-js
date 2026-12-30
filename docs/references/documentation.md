@@ -571,17 +571,21 @@ Hydration extracts initial state from pre-rendered HTML and makes it available a
 
 ---
 
-### Per Element Lifecycle Hooks — `exec` / `exec.async`
+### Per Element Lifecycle Hooks — `exec`
 
 ```html
-<div exec="{{stateVar='div1 ready'}}">
+<div exec="{{stateVar='div1 initializing'}}"></div>
 
-<!-- async variant -->
-<div exec.async="{{await fn()}}">
+<!-- after modifier -->
+<div exec.after="{{stateVar='div1 is processed'}}"></div>
+
+<!-- async modifier -->
+<div exec.async="{{await fn()}}"></div>
 ```
 
-- Runs **before** the element and children are processed and rendered
 - `this` refers to the DOM element Proxy
+- `after` and `async` modifiers can be combined
+- Both `exec` and `exec.after` can be used on the same element
 - Advanced: use `this.valueOf()` to access the raw DOM element
 
 ---
